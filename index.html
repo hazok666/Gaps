@@ -26,6 +26,11 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 [hidden]{display:none!important}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:26px}
+.row .btn{margin-top:0}
+.snd{appearance:none;background:none;border:2px solid var(--ink);color:var(--ink);font-family:inherit;font-weight:600;font-size:17px;padding:14px 22px;border-radius:999px;cursor:pointer;min-height:44px}
+.snd[aria-pressed=true]{background:var(--sky);border-color:var(--sky)}
+
 body{background:var(--bg);color:var(--ink);font:500 16px/1.4 "Inter Tight","Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #app{height:100%;max-width:620px;margin:0 auto;display:grid;grid-template-rows:auto auto 1fr auto;gap:14px;padding-top:calc(env(safe-area-inset-top,0px) + 14px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 16px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .hud{display:grid;grid-template-columns:auto 1fr auto;align-items:end;gap:10px 16px}
@@ -81,6 +86,18 @@ body{background:var(--bg);color:var(--ink);font:500 16px/1.4 "Inter Tight","Helv
 .list li small{display:block;color:var(--mute);font-size:13px}
 .new{display:inline-block;background:var(--lime);padding:2px 10px;border-radius:999px;font-weight:600;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.pop,.shake,.q.done .w{animation:none}}
+@media (min-aspect-ratio:3/4) and (min-width:600px){
+  html{background:#000}
+  body{background:#000}
+  #app,.ov{width:min(100vw,calc(100vh*0.4615));max-width:none;left:50%;right:auto;margin:0;background:var(--bg)}
+  #app{position:fixed;top:0;bottom:0;transform:translateX(-50%)}
+  .ov{transform:translateX(-50%);overflow:hidden}
+  #over{overflow:auto}
+  #app,.ov{padding-left:24px;padding-right:24px}
+  .big{font-size:calc(min(100vw,100vh*.4615)*.27)}
+  .final{font-size:calc(min(100vw,100vh*.4615)*.2)}
+  #title{background:linear-gradient(to bottom,transparent 0,transparent 30%,var(--bg) 52%)}
+}
 </style>
 
 <div id="app">
@@ -99,7 +116,7 @@ body{background:var(--bg);color:var(--ink);font:500 16px/1.4 "Inter Tight","Helv
     <h1 class="big">Gaps.<span class="dot" style="--d:6s;--r:8px;--dir:normal;width:.42em;height:.42em;background:var(--lime);left:.52em;top:-.12em"></span><span class="dot" style="--d:7s;--r:10px;--dir:reverse;width:.3em;height:.3em;background:var(--sky);left:2.2em;top:.5em"></span><span class="dot" style="--d:8s;--r:12px;--dir:normal;width:.22em;height:.22em;background:var(--mag);left:1.45em;top:.68em"></span></h1>
     <p>Tap a letter, then the gap where it belongs. Ten quotes, as fast as you can. A wrong letter costs 2 seconds.</p>
     <div class="meta" id="tbest">no best time yet</div>
-    <button class="btn" id="play">Play</button>
+    <div class="row"><button class="btn" id="play">Play</button><button class="snd" id="snd1" aria-pressed="false">Music off</button></div>
   </div>
 </div>
 
@@ -109,7 +126,7 @@ body{background:var(--bg);color:var(--ink);font:500 16px/1.4 "Inter Tight","Helv
     <div class="final" id="ftime">0:00.0</div>
     <div class="meta" id="fmeta"></div>
     <ul class="list" id="flist"></ul>
-    <button class="btn" id="again">Again</button>
+    <div class="row"><button class="btn" id="again">Again</button><button class="snd" id="snd2" aria-pressed="false">Music off</button></div>
   </div>
 </div>
 
@@ -441,13 +458,13 @@ function place(t,g){
     tile.out=true;gap.on=true;
     ge.style.background=tile.c;ge.classList.add('hit');
     setTimeout(()=>{ge.style.background='';ge.classList.add('on')},280);
-    buzz(8);sync();
+    buzz(8);sfx(true);sync();
     if(S.gaps.every(x=>x.on))clear();
   }else{
     S.t+=PEN;S.pens++;pop('+'+PEN+' s',$('clock'));
     $('clock').classList.add('pen');setTimeout(()=>$('clock').classList.remove('pen'),500);
     shake(ge);shake(te);ge.classList.add('bad');
-    setTimeout(()=>ge.classList.remove('bad'),340);buzz([30,40,30]);sync();
+    setTimeout(()=>ge.classList.remove('bad'),340);buzz([30,40,30]);sfx(false);sync();
   }
 }
 function clear(){
@@ -472,7 +489,7 @@ $('box').addEventListener('pointerdown',e=>{
 });
 function start(){
   Object.assign(S,{phase:'play',t:0,n:0,splits:[],pens:0});S.used.clear();
-  $('title').hidden=true;$('over').hidden=true;deal();
+  $('title').hidden=true;$('over').hidden=true;deal();actx();music('play');
 }
 function bestLine(){return S.best?'best '+fmt(S.best):'no best time yet'}
 function over(){
@@ -482,7 +499,7 @@ function over(){
   $('fmeta').innerHTML=`${S.pens} wrong letter${S.pens===1?'':'s'} (+${S.pens*PEN} s) · ${bestLine()}`+(isNew?' <span class="new">new best</span>':'');
   $('flist').innerHTML=S.splits.map((s,i)=>`<li><i>${i+1}</i><div>${esc(Q[s.q][0])}<small>${esc(Q[s.q][1])}</small></div><span>${s.t.toFixed(1)} s</span></li>`).join('');
   $('tbest').textContent=bestLine();
-  $('over').hidden=false;hud();
+  $('over').hidden=false;hud();music(null);sting(isNew);
 }
 let last=0;
 function tick(ts){
@@ -490,9 +507,67 @@ function tick(ts){
   if(S.phase==='play'){S.t+=dt;$('clock').textContent=fmt(S.t)}
   requestAnimationFrame(tick);
 }
+
+const MU={ctx:null,master:null,mode:null,step:0,next:0,timer:null,music:false,sfx:true};
+try{MU.music=localStorage.getItem('gaps_music')==='1'}catch(e){}
+const nn={C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11};
+const mn=x=>x==='.'?null:12*(+x.slice(-1)+1)+nn[x.slice(0,-1)];
+const sq=x=>x.trim().split(/\s+/).map(mn);
+const hz=n=>440*2**((n-69)/12);
+const BASS=sq(`A2 E3 A2 E3 A2 E3 A2 E3 A2 E3 A2 E3 A2 E3 A2 E3 F2 C3 F2 C3 F2 C3 F2 C3 E2 B2 E2 B2 E2 B2 G#2 B2 A2 E3 A2 E3 A2 E3 A2 E3 D2 A2 D3 A2 D2 A2 D3 A2 E2 B2 E3 B2 E2 B2 G#2 B2 A2 E3 A2 . E2 . A2 .`);
+const MEL=sq(`A4 . B4 . C5 . A4 . E5 . D#5 . E5 . . . F5 . E5 . D5 . C5 . B4 . G#4 . E4 . . . A4 C5 E5 C5 A4 . . . D5 . F5 . A5 . . . G#5 F5 E5 D5 C5 B4 A4 G#4 A4 . . . E4 . A3 .`);
+const CNT=sq(`. . . A5 . . . E5 . . . B5 . . . E5 . . . C6 . . . A5 . . . G#5 . . . E5 . . . A5 . . . E5 . . . F5 . . . D5 . . . E5 . . . B4 . . . A5 . . . .`);
+function actx(){
+  try{
+    if(!MU.ctx){MU.ctx=new (window.AudioContext||window.webkitAudioContext)();MU.master=MU.ctx.createGain();MU.master.gain.value=.7;MU.master.connect(MU.ctx.destination)}
+    if(MU.ctx.state!=='running')MU.ctx.resume();return MU.ctx;
+  }catch(e){return null}
+}
+function vo(t,f,dur,type,vol,cut){
+  const c=MU.ctx,o=c.createOscillator(),g=c.createGain(),fl=c.createBiquadFilter();
+  o.type=type;o.frequency.value=f;fl.type='lowpass';fl.frequency.value=cut;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(fl).connect(g).connect(MU.master);o.start(t);o.stop(t+dur+.02);
+}
+function thump(t){const c=MU.ctx,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.connect(g).connect(MU.master);o.start(t);o.stop(t+.2)}
+function lvl(){return MU.mode==='intro'?0:Math.min(10,S.n+1)}
+function bpm(){const l=lvl();return l?92+(l-1)*6:80}
+function note(i,t,e){
+  const l=lvl(),b=BASS[i],m=MEL[i],c=CNT[i];
+  if(b!=null)vo(t,hz(b),e*1.6,'triangle',l?.3:.22,l?900:600);
+  if(l===0&&m!=null)vo(t,hz(m),e*1.4,'sine',.09,1500);
+  if(l>=3&&m!=null)vo(t,hz(m),e*.9,'square',.06,2200);
+  if(l>=6&&c!=null)vo(t,hz(c),e*.7,'sine',.11,5000);
+  if(l>=8&&i%2===0)thump(t);
+  if(l>=10&&m!=null)vo(t,hz(m-12),e*.9,'sawtooth',.045,1400);
+}
+function loop(){const c=MU.ctx;if(!c||!MU.mode)return;const e=60/bpm()/2;while(MU.next<c.currentTime+.12){note(MU.step,MU.next,e);MU.next+=e;MU.step=(MU.step+1)%BASS.length}}
+function music(mode){
+  clearInterval(MU.timer);MU.mode=null;
+  if(!mode||!MU.music||!actx())return;
+  MU.mode=mode;MU.step=0;MU.next=MU.ctx.currentTime+.06;MU.timer=setInterval(loop,25);
+}
+function sting(best){
+  if(!MU.music||!actx())return;const t=MU.ctx.currentTime+.05;
+  const ns=best?[69,72,76,81,84]:[57,60,64,69];
+  ns.forEach((n,i)=>vo(t+i*(best?.11:.07),hz(n),best?1.6:1.4,'triangle',.18,2500));
+  vo(t+ns.length*(best?.11:.07),hz(45),2,'triangle',.25,700);
+}
+function sfx(ok){
+  if(!MU.sfx||!actx())return;const t=MU.ctx.currentTime;
+  if(ok){vo(t,hz(88),.09,'sine',.18,6000);vo(t,hz(100),.05,'sine',.06,6000)}
+  else vo(t,hz(40),.22,'square',.12,500);
+}
+function sndUI(){['snd1','snd2'].forEach(id=>{const b=$(id);b.textContent=MU.music?'Music on':'Music off';b.setAttribute('aria-pressed',MU.music)})}
+function toggleMusic(){
+  MU.music=!MU.music;try{localStorage.setItem('gaps_music',MU.music?'1':'0')}catch(e){}
+  sndUI();music(MU.music&&S.phase==='title'?'intro':null);
+}
+$('snd1').onclick=toggleMusic;$('snd2').onclick=toggleMusic;
+document.addEventListener('pointerdown',()=>{if(MU.music&&!MU.mode&&S.phase==='title')music('intro')},{once:true});
 $('play').onclick=start;$('again').onclick=start;
 const ro=new ResizeObserver(()=>{if(S.phase!=='over')fit()});ro.observe($('box'));
-function boot(d){
+function boot(d){sndUI();
   if(d&&d.best&&(!S.best||d.best<S.best))S.best=d.best;
   $('tbest').textContent=bestLine();
   deal(0);S.selT=0;sync();
