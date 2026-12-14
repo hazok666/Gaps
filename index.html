@@ -117,7 +117,7 @@ body{background:var(--bg);color:var(--ink);font:500 16px/1.4 "Inter Tight","Helv
     <h1 class="big">Gaps.<span class="dot" style="--d:6s;--r:8px;--dir:normal;width:.42em;height:.42em;background:var(--lime);left:.52em;top:-.12em"></span><span class="dot" style="--d:7s;--r:10px;--dir:reverse;width:.3em;height:.3em;background:var(--sky);left:2.2em;top:.5em"></span><span class="dot" style="--d:8s;--r:12px;--dir:normal;width:.22em;height:.22em;background:var(--mag);left:1.45em;top:.68em"></span></h1>
     <p>Tap a letter, then the gap where it belongs. Ten quotes, as fast as you can. A wrong letter costs 2 seconds.</p>
     <div class="meta" id="tbest">no best time yet</div>
-    <div class="row"><button class="btn" id="play">Play</button><button class="snd" id="snd1" aria-pressed="false">Music off</button></div>
+    <div class="row"><button class="btn" id="play">Play</button><button class="snd" id="snd1" aria-pressed="true">Music on</button></div>
   </div>
 </div>
 
@@ -127,7 +127,7 @@ body{background:var(--bg);color:var(--ink);font:500 16px/1.4 "Inter Tight","Helv
     <div class="final" id="ftime">0:00.0</div>
     <div class="meta" id="fmeta"></div>
     <ul class="list" id="flist"></ul>
-    <div class="row"><button class="btn" id="again">Again</button><button class="snd" id="snd2" aria-pressed="false">Music off</button></div>
+    <div class="row"><button class="btn" id="again">Again</button><button class="snd" id="snd2" aria-pressed="true">Music on</button></div>
   </div>
 </div>
 
@@ -510,7 +510,7 @@ function tick(ts){
 }
 
 const MU={ctx:null,master:null,mode:null,step:0,next:0,timer:null,music:false,sfx:true};
-try{MU.music=localStorage.getItem('gaps_music')==='1'}catch(e){}
+MU.music=true;try{MU.music=localStorage.getItem('gaps_music')!=='0'}catch(e){}
 const nn={C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11};
 const mn=x=>x==='.'?null:12*(+x.slice(-1)+1)+nn[x.slice(0,-1)];
 const sq=x=>x.trim().split(/\s+/).map(mn);
