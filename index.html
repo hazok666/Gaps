@@ -459,7 +459,7 @@ function fit(){
 }
 function sync(){
   document.querySelectorAll('.tile').forEach(b=>{const i=+b.dataset.t;b.classList.toggle('sel',S.selT===i);b.classList.toggle('out',S.tiles[i].out)});
-  document.querySelectorAll('.g').forEach(g=>g.classList.toggle('sel',S.selG===+g.dataset.g));
+  $('q').querySelectorAll('.g').forEach(g=>g.classList.toggle('sel',S.selG===+g.dataset.g));
   hud();
 }
 function hud(){
@@ -476,7 +476,7 @@ function pop(txt,node){
 function shake(n){n.classList.remove('shake');void n.offsetWidth;n.classList.add('shake')}
 function place(t,g){
   const tile=S.tiles[t],gap=S.gaps[g];
-  const ge=document.querySelector(`.g[data-g="${g}"]`),te=document.querySelector(`.tile[data-t="${t}"]`);
+  const ge=$('q').querySelector(`.g[data-g="${g}"]`),te=document.querySelector(`.tile[data-t="${t}"]`);
   S.selT=S.selG=-1;
   if(tile.ch===gap.ch){
     tile.out=true;gap.on=true;
@@ -503,7 +503,7 @@ $('tray').addEventListener('click',e=>{
 });
 $('box').addEventListener('pointerdown',e=>{
   if(S.phase!=='play')return;let best=-1,bd=1e9;
-  document.querySelectorAll('.g').forEach(n=>{
+  $('q').querySelectorAll('.g').forEach(n=>{
     const i=+n.dataset.g;if(S.gaps[i].on)return;const r=n.getBoundingClientRect();
     const d=Math.hypot(Math.max(r.left-e.clientX,0,e.clientX-r.right),Math.max(r.top-e.clientY,0,e.clientY-r.bottom));
     if(d<bd){bd=d;best=i}
