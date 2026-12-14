@@ -69,14 +69,14 @@ body{background:var(--bg);color:var(--ink);font:500 16px/1.4 "Inter Tight","Helv
 .pop{position:fixed;z-index:5;font-weight:800;font-size:24px;letter-spacing:-.03em;pointer-events:none;translate:-50% -50%;animation:up .75s forwards;color:var(--mag)}
 @keyframes up{to{transform:translateY(-40px);opacity:0}}
 .ov{position:fixed;inset:0;z-index:9;display:grid;padding-top:calc(env(safe-area-inset-top,0px) + 24px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 28px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-#title{align-items:end;background:linear-gradient(to bottom,transparent 0,transparent 24%,var(--bg) 50%)}
+#title{align-items:end;background:linear-gradient(to bottom,transparent 0,transparent 30%,var(--bg) 56%)}
 #over{align-items:center;background:var(--bg);overflow:auto}
 .card{width:100%;max-width:620px;margin:0 auto;position:relative}
 .big{margin:0;font-weight:800;font-size:clamp(84px,30vw,168px);letter-spacing:-.07em;line-height:.82;position:relative}
 .dot{position:absolute;border-radius:50%;mix-blend-mode:multiply;pointer-events:none}
 #title .big{margin-bottom:.2em}
 body.attitle .box{align-items:flex-start}
-body.attitle .hud,body.attitle .tray{display:none}
+body.attitle .hud{display:none}
 body.attitle #app{padding-top:calc(env(safe-area-inset-top,0px) + 56px)}
 #title{overflow:hidden;transition:background-color .4s}
 #title.demo{background:var(--bg)}
@@ -114,7 +114,7 @@ body.attitle #app{padding-top:calc(env(safe-area-inset-top,0px) + 56px)}
   .big{font-size:calc(min(100vw,100vh*.4615)*.27)}
   .final{font-size:calc(min(100vw,100vh*.4615)*.2)}
   .dq{font-size:min(calc(min(100vw,100vh*.4615)*.27),12.5vh)!important}
-  #title{background:linear-gradient(to bottom,transparent 0,transparent 24%,var(--bg) 50%)}
+  #title{background:linear-gradient(to bottom,transparent 0,transparent 30%,var(--bg) 56%)}
 }
 </style>
 
