@@ -626,7 +626,7 @@ const ro=new ResizeObserver(()=>{if(S.phase!=='over')fit()});ro.observe($('box')
 function boot(d){sndUI();document.body.classList.add('attitle');demoStart();
   if(d&&d.best&&(!S.best||d.best<S.best))S.best=d.best;
   $('tbest').textContent=bestLine();
-  deal(24);S.selT=0;sync();
+  deal(79);S.selT=0;sync();
   if(document.fonts)document.fonts.ready.then(fit);
   requestAnimationFrame(tick);
 }
