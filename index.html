@@ -609,7 +609,7 @@ function demoReset(){
 function demoCycle(){
   if(!DEMO.on)return;const T=$('title');
   T.classList.remove('demo');demoReset();
-  dlater(4000,()=>{
+  dlater(6000,()=>{
     T.classList.add('demo');
     dlater(500,()=>handTo($('dd'),.85,.5,700,5,-3));
     dlater(1400,()=>{handTap();$('dd').classList.add('sel')});
