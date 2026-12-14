@@ -55,10 +55,6 @@ body{background:var(--bg);color:var(--ink);font:500 16px/1.4 "Inter Tight","Helv
 .q{width:100%;margin:0;font-weight:800;line-height:.98;letter-spacing:-.05em;padding-top:.04em;padding-bottom:.24em}
 .w{white-space:nowrap}
 .g{display:inline-block;position:relative;color:transparent;background:var(--gap);border-radius:.08em;transition:background .25s,color .25s}
-.g::after{content:'';position:absolute;left:18%;right:18%;bottom:.2em;height:.07em;border-radius:.04em;background:var(--ink);animation:blink var(--blink,1s) step-end infinite}
-.g.sel::after{background:var(--bg)}
-.g.hit::after,.g.on::after{display:none}
-@keyframes blink{0%{opacity:1}50%{opacity:0}}
 .g.sel{background:var(--ink)}
 .g.hit{color:var(--ink)}
 .g.on{background:transparent;color:var(--ink)}
@@ -449,7 +445,7 @@ function deal(fixed){
     let w='';for(let k=0;k<m[1].length;k++){const p=m.index+k,ch=esc(text[p]);w+=gi.has(p)?`<span class="g" data-g="${gi.get(p)}">${ch}</span>`:ch}
     h+=`<span class="w">${w}</span>`;
   }
-  $('q').className='q';$('q').innerHTML=h;$('q').style.setProperty('--blink',(1.1-S.n*.07).toFixed(2)+'s');
+  $('q').className='q';$('q').innerHTML=h;
   $('foot').innerHTML=`— <b>${esc(who)}</b><br><span>${esc(src)}</span>`;
   $('tray').className='tray';
   $('tray').innerHTML=S.tiles.map((t,i)=>`<button class="tile" data-t="${i}" aria-label="letter ${t.ch}"><span class="disc" style="background:${t.c};--d:${(3.2+Math.random()*2).toFixed(2)}s;--r:${3+rnd(3)}px;--dir:${i%2?'reverse':'normal'};animation-delay:-${(Math.random()*4).toFixed(2)}s">${t.ch}</span></button>`).join('');
