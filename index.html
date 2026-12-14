@@ -38,7 +38,11 @@ body{background:var(--bg);color:var(--ink);font:500 16px/1.4 "Inter Tight","Helv
 .steps i.on{background:var(--ink)}
 .steps i.now{background:var(--lime)}
 .tray{display:flex;flex-wrap:wrap;gap:12px;min-height:70px;align-items:center}
-.tile{appearance:none;border:0;width:60px;height:60px;border-radius:50%;font-family:inherit;font-weight:800;font-size:32px;line-height:1;color:var(--ink);cursor:pointer;padding:0 0 5px;transition:transform .16s,box-shadow .16s,opacity .2s}
+.tile{appearance:none;border:0;background:none;position:relative;width:60px;height:60px;border-radius:50%;font-family:inherit;font-weight:800;font-size:32px;line-height:1;color:var(--ink);cursor:pointer;padding:0 0 5px;transition:transform .16s,box-shadow .16s,opacity .2s}
+.disc{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;padding-bottom:5px;animation:orb var(--d,4s) linear infinite;animation-direction:var(--dir,normal)}
+@keyframes orb{from{transform:rotate(0deg) translateX(var(--r,4px)) rotate(0deg)}to{transform:rotate(360deg) translateX(var(--r,4px)) rotate(-360deg)}}
+.dot{animation:orb var(--d,6s) linear infinite;animation-direction:var(--dir,normal)}
+@media (prefers-reduced-motion:reduce){.disc,.dot{animation:none}}
 .tile.sel{transform:translateY(-7px) scale(1.08);box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
 .tile.out{transform:scale(0);opacity:0;pointer-events:none}
 .tray.done .tile{transform:scale(0);opacity:0}
@@ -92,7 +96,7 @@ body{background:var(--bg);color:var(--ink);font:500 16px/1.4 "Inter Tight","Helv
 
 <div class="ov" id="title">
   <div class="card">
-    <h1 class="big">Gaps.<span class="dot" style="width:.42em;height:.42em;background:var(--lime);left:.52em;top:-.12em"></span><span class="dot" style="width:.3em;height:.3em;background:var(--sky);left:2.2em;top:.5em"></span><span class="dot" style="width:.22em;height:.22em;background:var(--mag);left:1.45em;top:.68em"></span></h1>
+    <h1 class="big">Gaps.<span class="dot" style="--d:6s;--r:8px;--dir:normal;width:.42em;height:.42em;background:var(--lime);left:.52em;top:-.12em"></span><span class="dot" style="--d:7s;--r:10px;--dir:reverse;width:.3em;height:.3em;background:var(--sky);left:2.2em;top:.5em"></span><span class="dot" style="--d:8s;--r:12px;--dir:normal;width:.22em;height:.22em;background:var(--mag);left:1.45em;top:.68em"></span></h1>
     <p>Tap a letter, then the gap where it belongs. Ten quotes, as fast as you can. A wrong letter costs 2 seconds.</p>
     <div class="meta" id="tbest">no best time yet</div>
     <button class="btn" id="play">Play</button>
@@ -112,52 +116,52 @@ body{background:var(--bg);color:var(--ink);font:500 16px/1.4 "Inter Tight","Helv
 <script>
 {
 const Q=[
-["Have nothing in your houses that you do not know to be useful, or believe to be beautiful.","William Morris","The Beauty of Life, 1880"],
-["Less is more.","Robert Browning","Andrea del Sarto, 1855"],
-["Form ever follows function.","Louis Sullivan","The Tall Office Building, 1896"],
-["The unexamined life is not worth living.","Socrates","in Plato’s Apology, c. 399 BC"],
-["I think, therefore I am.","René Descartes","Discourse on the Method, 1637"],
-["If I have seen further it is by standing on the shoulders of giants.","Isaac Newton","letter to Robert Hooke, 1675"],
-["Brevity is the soul of wit.","William Shakespeare","Hamlet, c. 1600"],
-["What’s in a name? That which we call a rose by any other name would smell as sweet.","William Shakespeare","Romeo and Juliet, c. 1595"],
-["We are such stuff as dreams are made on.","William Shakespeare","The Tempest, c. 1611"],
-["All the world’s a stage, and all the men and women merely players.","William Shakespeare","As You Like It, c. 1599"],
-["Hope is the thing with feathers that perches in the soul.","Emily Dickinson","poem 254, c. 1861"],
-["I came, I saw, I conquered.","Julius Caesar","as reported by Suetonius, 47 BC"],
-["The die is cast.","Julius Caesar","as reported by Suetonius, 49 BC"],
-["Make haste slowly.","Augustus","as reported by Suetonius"],
-["Fortune favours the brave.","Terence","Phormio, 161 BC"],
-["Give me a place to stand, and I will move the earth.","Archimedes","as reported by Pappus of Alexandria"],
-["Art is long, life is short.","Hippocrates","Aphorisms"],
-["Nature does nothing in vain.","Aristotle","Politics"],
-["Man is born free, and everywhere he is in chains.","Jean-Jacques Rousseau","The Social Contract, 1762"],
-["A house divided against itself cannot stand.","Abraham Lincoln","speech in Springfield, 1858"],
-["Government of the people, by the people, for the people, shall not perish from the earth.","Abraham Lincoln","Gettysburg Address, 1863"],
-["Give me liberty, or give me death!","Patrick Henry","speech to the Virginia Convention, 1775"],
-["The journey of a thousand miles begins with a single step.","Laozi","Tao Te Ching, chapter 64"],
-["It was the best of times, it was the worst of times.","Charles Dickens","A Tale of Two Cities, 1859"],
-["It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.","Jane Austen","Pride and Prejudice, 1813"],
-["Happy families are all alike; every unhappy family is unhappy in its own way.","Leo Tolstoy","Anna Karenina, 1878"],
-["Call me Ishmael.","Herman Melville","Moby-Dick, 1851"],
-["A thing of beauty is a joy forever.","John Keats","Endymion, 1818"],
-["Beauty is truth, truth beauty.","John Keats","Ode on a Grecian Urn, 1819"],
-["I wandered lonely as a cloud.","William Wordsworth","1807"],
-["Water, water, everywhere, nor any drop to drink.","Samuel Taylor Coleridge","The Rime of the Ancient Mariner, 1798"],
-["Hope springs eternal in the human breast.","Alexander Pope","An Essay on Man, 1734"],
-["To err is human, to forgive divine.","Alexander Pope","An Essay on Criticism, 1711"],
-["A little learning is a dangerous thing.","Alexander Pope","An Essay on Criticism, 1711"],
-["The pen is mightier than the sword.","Edward Bulwer-Lytton","Richelieu, 1839"],
-["Time is money.","Benjamin Franklin","Advice to a Young Tradesman, 1748"],
-["Well done is better than well said.","Benjamin Franklin","Poor Richard’s Almanack, 1737"],
-["In this world nothing can be said to be certain, except death and taxes.","Benjamin Franklin","letter to Jean-Baptiste Le Roy, 1789"],
-["Nothing great was ever achieved without enthusiasm.","Ralph Waldo Emerson","Circles, 1841"],
-["Hitch your wagon to a star.","Ralph Waldo Emerson","Society and Solitude, 1870"],
-["Our life is frittered away by detail. Simplify, simplify.","Henry David Thoreau","Walden, 1854"],
-["Do I contradict myself? Very well then I contradict myself.","Walt Whitman","Song of Myself, 1855"],
-["The heart has its reasons which reason knows nothing of.","Blaise Pascal","Pensées, 1670"],
-["Two roads diverged in a wood, and I took the one less traveled by.","Robert Frost","The Road Not Taken, 1916"],
-["The only thing we have to fear is fear itself.","Franklin D. Roosevelt","first inaugural address, 1933"],
-["Knowledge is power.","Francis Bacon","Meditationes Sacrae, 1597"],
+["Have nothing in your houses that you do not know to be useful, or believe to be beautiful.", "William Morris", "The Beauty of Life, 1880"],
+["Less is more.", "Robert Browning", "Andrea del Sarto, 1855"],
+["Form ever follows function.", "Louis Sullivan", "The Tall Office Building, 1896"],
+["The unexamined life is not worth living.", "Socrates", "in Plato’s Apology, c. 399 BC"],
+["I think, therefore I am.", "René Descartes", "Discourse on the Method, 1637"],
+["If I have seen further it is by standing on the shoulders of giants.", "Isaac Newton", "letter to Robert Hooke, 1675"],
+["Brevity is the soul of wit.", "William Shakespeare", "Hamlet, c. 1600"],
+["What’s in a name? That which we call a rose by any other name would smell as sweet.", "William Shakespeare", "Romeo and Juliet, c. 1595"],
+["We are such stuff as dreams are made on.", "William Shakespeare", "The Tempest, c. 1611"],
+["All the world’s a stage, and all the men and women merely players.", "William Shakespeare", "As You Like It, c. 1599"],
+["Hope is the thing with feathers that perches in the soul.", "Emily Dickinson", "poem 254, c. 1861"],
+["I came, I saw, I conquered.", "Julius Caesar", "as reported by Suetonius, 47 BC"],
+["The die is cast.", "Julius Caesar", "as reported by Suetonius, 49 BC"],
+["Make haste slowly.", "Augustus", "as reported by Suetonius"],
+["Fortune favours the brave.", "Terence", "Phormio, 161 BC"],
+["Give me a place to stand, and I will move the earth.", "Archimedes", "as reported by Pappus of Alexandria"],
+["Art is long, life is short.", "Hippocrates", "Aphorisms"],
+["Nature does nothing in vain.", "Aristotle", "Politics"],
+["Man is born free, and everywhere he is in chains.", "Jean-Jacques Rousseau", "The Social Contract, 1762"],
+["A house divided against itself cannot stand.", "Abraham Lincoln", "speech in Springfield, 1858"],
+["Government of the people, by the people, for the people, shall not perish from the earth.", "Abraham Lincoln", "Gettysburg Address, 1863"],
+["Give me liberty, or give me death!", "Patrick Henry", "speech to the Virginia Convention, 1775"],
+["The journey of a thousand miles begins with a single step.", "Laozi", "Tao Te Ching, chapter 64"],
+["It was the best of times, it was the worst of times.", "Charles Dickens", "A Tale of Two Cities, 1859"],
+["It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.", "Jane Austen", "Pride and Prejudice, 1813"],
+["Happy families are all alike; every unhappy family is unhappy in its own way.", "Leo Tolstoy", "Anna Karenina, 1878"],
+["Call me Ishmael.", "Herman Melville", "Moby-Dick, 1851"],
+["A thing of beauty is a joy forever.", "John Keats", "Endymion, 1818"],
+["Beauty is truth, truth beauty.", "John Keats", "Ode on a Grecian Urn, 1819"],
+["I wandered lonely as a cloud.", "William Wordsworth", "1807"],
+["Water, water, everywhere, nor any drop to drink.", "Samuel Taylor Coleridge", "The Rime of the Ancient Mariner, 1798"],
+["Hope springs eternal in the human breast.", "Alexander Pope", "An Essay on Man, 1734"],
+["To err is human, to forgive divine.", "Alexander Pope", "An Essay on Criticism, 1711"],
+["A little learning is a dangerous thing.", "Alexander Pope", "An Essay on Criticism, 1711"],
+["The pen is mightier than the sword.", "Edward Bulwer-Lytton", "Richelieu, 1839"],
+["Time is money.", "Benjamin Franklin", "Advice to a Young Tradesman, 1748"],
+["Well done is better than well said.", "Benjamin Franklin", "Poor Richard’s Almanack, 1737"],
+["In this world nothing can be said to be certain, except death and taxes.", "Benjamin Franklin", "letter to Jean-Baptiste Le Roy, 1789"],
+["Nothing great was ever achieved without enthusiasm.", "Ralph Waldo Emerson", "Circles, 1841"],
+["Hitch your wagon to a star.", "Ralph Waldo Emerson", "Society and Solitude, 1870"],
+["Our life is frittered away by detail. Simplify, simplify.", "Henry David Thoreau", "Walden, 1854"],
+["Do I contradict myself? Very well then I contradict myself.", "Walt Whitman", "Song of Myself, 1855"],
+["The heart has its reasons which reason knows nothing of.", "Blaise Pascal", "Pensées, 1670"],
+["Two roads diverged in a wood, and I took the one less traveled by.", "Robert Frost", "The Road Not Taken, 1916"],
+["The only thing we have to fear is fear itself.", "Franklin D. Roosevelt", "first inaugural address, 1933"],
+["Knowledge is power.", "Francis Bacon", "Meditationes Sacrae, 1597"],
 ["The course of true love never did run smooth.", "William Shakespeare", "A Midsummer Night’s Dream, c. 1595"],
 ["Love looks not with the eyes, but with the mind.", "William Shakespeare", "A Midsummer Night’s Dream, c. 1595"],
 ["Some are born great, some achieve greatness, and some have greatness thrust upon them.", "William Shakespeare", "Twelfth Night, c. 1601"],
@@ -261,10 +265,103 @@ const Q=[
 ["Where ignorance is bliss, ’tis folly to be wise.", "Thomas Gray", "Ode on a Distant Prospect of Eton College, 1742"],
 ["Gather ye rosebuds while ye may.", "Robert Herrick", "To the Virgins, 1648"],
 ["Had we but world enough, and time.", "Andrew Marvell", "To His Coy Mistress, 1681"],
-["The Owl and the Pussy-cat went to sea in a beautiful pea-green boat.", "Edward Lear", "The Owl and the Pussy-cat, 1871"]
+["The Owl and the Pussy-cat went to sea in a beautiful pea-green boat.", "Edward Lear", "The Owl and the Pussy-cat, 1871"],
+["I beheld the wretch—the miserable monster whom I had created.", "Mary Shelley", "Frankenstein, 1818"],
+["I was benevolent and good; misery made me a fiend.", "Mary Shelley", "Frankenstein, 1818"],
+["Life, although it may only be an accumulation of anguish, is dear to me, and I will defend it.", "Mary Shelley", "Frankenstein, 1818"],
+["Listen to them—the children of the night. What music they make!", "Bram Stoker", "Dracula, 1897"],
+["Welcome to my house! Enter freely and of your own will!", "Bram Stoker", "Dracula, 1897"],
+["The blood is the life! The blood is the life!", "Bram Stoker", "Dracula, 1897"],
+["Man is not truly one, but truly two.", "Robert Louis Stevenson", "Strange Case of Dr Jekyll and Mr Hyde, 1886"],
+["Fifteen men on the dead man’s chest—Yo-ho-ho, and a bottle of rum!", "Robert Louis Stevenson", "Treasure Island, 1883"],
+["Pieces of eight! Pieces of eight!", "Robert Louis Stevenson", "Treasure Island, 1883"],
+["The world is so full of a number of things, I’m sure we should all be as happy as kings.", "Robert Louis Stevenson", "A Child’s Garden of Verses, 1885"],
+["Brains do not make one happy, and happiness is the best thing in the world.", "L. Frank Baum", "The Wonderful Wizard of Oz, 1900"],
+["I am Oz, the Great and Terrible. Who are you, and why do you seek me?", "L. Frank Baum", "The Wonderful Wizard of Oz, 1900"],
+["We people of flesh and blood would rather live there than in any other country, be it ever so beautiful.", "L. Frank Baum", "The Wonderful Wizard of Oz, 1900"],
+["Off with her head!", "Lewis Carroll", "Alice’s Adventures in Wonderland, 1865"],
+["Who in the world am I? Ah, that’s the great puzzle!", "Lewis Carroll", "Alice’s Adventures in Wonderland, 1865"],
+["It’s no use going back to yesterday, because I was a different person then.", "Lewis Carroll", "Alice’s Adventures in Wonderland, 1865"],
+["Everything’s got a moral, if only you can find it.", "Lewis Carroll", "Alice’s Adventures in Wonderland, 1865"],
+["Why is a raven like a writing-desk?", "Lewis Carroll", "Alice’s Adventures in Wonderland, 1865"],
+["Take care of the sense, and the sounds will take care of themselves.", "Lewis Carroll", "Alice’s Adventures in Wonderland, 1865"],
+["If you knew Time as well as I do, you wouldn’t talk about wasting it.", "Lewis Carroll", "Alice’s Adventures in Wonderland, 1865"],
+["It takes all the running you can do, to keep in the same place.", "Lewis Carroll", "Through the Looking-Glass, 1871"],
+["The rule is, jam to-morrow and jam yesterday—but never jam to-day.", "Lewis Carroll", "Through the Looking-Glass, 1871"],
+["When I use a word, it means just what I choose it to mean—neither more nor less.", "Lewis Carroll", "Through the Looking-Glass, 1871"],
+["“The time has come,” the Walrus said, “To talk of many things.”", "Lewis Carroll", "Through the Looking-Glass, 1871"],
+["It is a capital mistake to theorize before one has data.", "Arthur Conan Doyle", "A Scandal in Bohemia, 1891"],
+["Come, Watson, come! The game is afoot.", "Arthur Conan Doyle", "The Adventure of the Abbey Grange, 1904"],
+["There is nothing more deceptive than an obvious fact.", "Arthur Conan Doyle", "The Boscombe Valley Mystery, 1891"],
+["It is my business to know what other people don’t know.", "Arthur Conan Doyle", "The Adventure of the Blue Carbuncle, 1892"],
+["You have been in Afghanistan, I perceive.", "Arthur Conan Doyle", "A Study in Scarlet, 1887"],
+["Mr. Holmes, they were the footprints of a gigantic hound!", "Arthur Conan Doyle", "The Hound of the Baskervilles, 1902"],
+["The world is full of obvious things which nobody by any chance ever observes.", "Arthur Conan Doyle", "The Hound of the Baskervilles, 1902"],
+["Data! data! data! I can’t make bricks without clay.", "Arthur Conan Doyle", "The Adventure of the Copper Beeches, 1892"],
+["“Excellent!” I cried. “Elementary,” said he.", "Arthur Conan Doyle", "The Crooked Man, 1893"],
+["Now this is the Law of the Jungle—as old and as true as the sky.", "Rudyard Kipling", "The Second Jungle Book, 1895"],
+["For the strength of the Pack is the Wolf, and the strength of the Wolf is the Pack.", "Rudyard Kipling", "The Second Jungle Book, 1895"],
+["We be of one blood, ye and I.", "Rudyard Kipling", "The Jungle Book, 1894"],
+["In the High and Far-Off Times the Elephant, O Best Beloved, had no trunk.", "Rudyard Kipling", "Just So Stories, 1902"],
+["God bless Us, Every One!", "Charles Dickens", "A Christmas Carol, 1843"],
+["“Bah,” said Scrooge, “Humbug.”", "Charles Dickens", "A Christmas Carol, 1843"],
+["I wear the chain I forged in life.", "Charles Dickens", "A Christmas Carol, 1843"],
+["Mankind was my business.", "Charles Dickens", "A Christmas Carol, 1843"],
+["I will live in the Past, the Present, and the Future.", "Charles Dickens", "A Christmas Carol, 1843"],
+["There is nothing in the world so irresistibly contagious as laughter and good-humour.", "Charles Dickens", "A Christmas Carol, 1843"],
+["It is a far, far better thing that I do, than I have ever done.", "Charles Dickens", "A Tale of Two Cities, 1859"],
+["Now, what I want is, Facts.", "Charles Dickens", "Hard Times, 1854"],
+["Whether I shall turn out to be the hero of my own life, or whether that station will be held by anybody else, these pages must show.", "Charles Dickens", "David Copperfield, 1850"],
+["I loved her against reason, against promise, against peace, against hope, against happiness.", "Charles Dickens", "Great Expectations, 1861"],
+["From hell’s heart I stab at thee.", "Herman Melville", "Moby-Dick, 1851"],
+["There she blows!—there she blows! A hump like a snow-hill! It is Moby Dick!", "Herman Melville", "Moby-Dick, 1851"],
+["I would prefer not to.", "Herman Melville", "Bartleby, the Scrivener, 1853"],
+["All right, then, I’ll go to hell.", "Mark Twain", "Adventures of Huckleberry Finn, 1884"],
+["There was things which he stretched, but mainly he told the truth.", "Mark Twain", "Adventures of Huckleberry Finn, 1884"],
+["Human beings can be awful cruel to one another.", "Mark Twain", "Adventures of Huckleberry Finn, 1884"],
+["Work consists of whatever a body is obliged to do, and Play consists of whatever a body is not obliged to do.", "Mark Twain", "The Adventures of Tom Sawyer, 1876"],
+["So we beat on, boats against the current, borne back ceaselessly into the past.", "F. Scott Fitzgerald", "The Great Gatsby, 1925"],
+["Can’t repeat the past? Why of course you can!", "F. Scott Fitzgerald", "The Great Gatsby, 1925"],
+["Her voice is full of money.", "F. Scott Fitzgerald", "The Great Gatsby, 1925"],
+["They’re a rotten crowd. You’re worth the whole damn bunch put together.", "F. Scott Fitzgerald", "The Great Gatsby, 1925"],
+["In my younger and more vulnerable years my father gave me some advice that I’ve been turning over in my mind ever since.", "F. Scott Fitzgerald", "The Great Gatsby, 1925"],
+["The horror! The horror!", "Joseph Conrad", "Heart of Darkness, 1899"],
+["We live, as we dream—alone.", "Joseph Conrad", "Heart of Darkness, 1899"],
+["The only way to get rid of a temptation is to yield to it.", "Oscar Wilde", "The Picture of Dorian Gray, 1890"],
+["Every portrait that is painted with feeling is a portrait of the artist, not of the sitter.", "Oscar Wilde", "The Picture of Dorian Gray, 1890"],
+["There is no such thing as a moral or an immoral book. Books are well written, or badly written.", "Oscar Wilde", "The Picture of Dorian Gray, 1890"],
+["To define is to limit.", "Oscar Wilde", "The Picture of Dorian Gray, 1890"],
+["To lose one parent may be regarded as a misfortune; to lose both looks like carelessness.", "Oscar Wilde", "The Importance of Being Earnest, 1895"],
+["The truth is rarely pure and never simple.", "Oscar Wilde", "The Importance of Being Earnest, 1895"],
+["There is nothing—absolutely nothing—half so much worth doing as simply messing about in boats.", "Kenneth Grahame", "The Wind in the Willows, 1908"],
+["Isn’t it nice to think that tomorrow is a new day with no mistakes in it yet?", "L. M. Montgomery", "Anne of Green Gables, 1908"],
+["Kindred spirits are not so scarce as I used to think.", "L. M. Montgomery", "Anne of Green Gables, 1908"],
+["Christmas won’t be Christmas without any presents.", "Louisa May Alcott", "Little Women, 1868"],
+["If you look the right way, you can see that the whole world is a garden.", "Frances Hodgson Burnett", "The Secret Garden, 1911"],
+["Don’t go into Mr. McGregor’s garden: your Father had an accident there; he was put in a pie.", "Beatrix Potter", "The Tale of Peter Rabbit, 1902"],
+["I stood like one thunderstruck, or as if I had seen an apparition.", "Daniel Defoe", "Robinson Crusoe, 1719"],
+["They seek him here, they seek him there, those Frenchies seek him everywhere.", "Baroness Orczy", "The Scarlet Pimpernel, 1905"],
+["No one would have believed in the last years of the nineteenth century that this world was being watched keenly and closely.", "H. G. Wells", "The War of the Worlds, 1898"],
+["The chances of anything coming from Mars are a million to one.", "H. G. Wells", "The War of the Worlds, 1898"],
+["The Opera ghost really existed.", "Gaston Leroux", "The Phantom of the Opera (tr. de Mattos), 1911"],
+["All human wisdom is contained in these two words, Wait and hope.", "Alexandre Dumas", "The Count of Monte Cristo, 1846"],
+["The strongest of all warriors are these two—Time and Patience.", "Leo Tolstoy", "War and Peace (tr. Maude)"],
+["I could easily forgive his pride, if he had not mortified mine.", "Jane Austen", "Pride and Prejudice, 1813"],
+["In vain have I struggled. It will not do. My feelings will not be repressed.", "Jane Austen", "Pride and Prejudice, 1813"],
+["Vanity and pride are different things, though the words are often used synonymously.", "Jane Austen", "Pride and Prejudice, 1813"],
+["Silly things do cease to be silly if they are done by sensible people in an impudent way.", "Jane Austen", "Emma, 1815"],
+["You pierce my soul. I am half agony, half hope.", "Jane Austen", "Persuasion, 1817"],
+["I cannot live without my life! I cannot live without my soul!", "Emily Brontë", "Wuthering Heights, 1847"],
+["Mrs. Dalloway said she would buy the flowers herself.", "Virginia Woolf", "Mrs Dalloway, 1925"],
+["A woman must have money and a room of her own if she is to write fiction.", "Virginia Woolf", "A Room of One’s Own, 1929"],
+["Yes I said yes I will Yes.", "James Joyce", "Ulysses, 1922"],
+["I like work: it fascinates me. I can sit and look at it for hours.", "Jerome K. Jerome", "Three Men in a Boat, 1889"],
+["True!—nervous—very, very dreadfully nervous I had been and am; but why will you say that I am mad?", "Edgar Allan Poe", "The Tell-Tale Heart, 1843"],
+["It is the beating of his hideous heart!", "Edgar Allan Poe", "The Tell-Tale Heart, 1843"],
+["I know not all that may be coming, but be it what it will, I’ll go to it laughing.", "Herman Melville", "Moby-Dick, 1851"]
 ];
 const N=10,PEN=2;
-const NOGAP=new Set(["algebraical", "art", "begets", "brevity", "brutish", "conquers", "consecrating", "curiouser", "diverged", "ensnares", "favours", "frets", "frittered", "fruitfulness", "hobgoblin", "intolerably", "ishmael", "jacquard", "mightier", "mists", "nevermore", "perches", "postponing", "pricking", "quoth", "rosebuds", "scoundrel", "struts", "thee", "thine", "tis", "traveled", "unexamined", "valour", "weaves", "writ", "ye"]);
+const NOGAP=new Set(["afoot", "algebraical", "apparition", "art", "begets", "beheld", "brevity", "brutish", "carelessness", "ceaselessly", "conquers", "consecrating", "curiouser", "dalloway", "diverged", "dreadfully", "ensnares", "fascinates", "favours", "frenchies", "frets", "frittered", "fruitfulness", "hobgoblin", "humbug", "humour", "impudent", "intolerably", "irresistibly", "ishmael", "jacquard", "mightier", "mists", "mortified", "nevermore", "perches", "postponing", "pricking", "quoth", "rosebuds", "scoundrel", "scrooge", "struts", "synonymously", "thee", "theorize", "thine", "thunderstruck", "tis", "traveled", "unexamined", "valour", "walrus", "weaves", "wouldn", "wretch", "writ", "ye"]);
 const GAPS=[2,2,2,3,3,3,4,4,5,5],MAXLEN=[55,55,55,90,90,90,999,999,999,999];
 const $=id=>document.getElementById(id);
 const COLS=['var(--lime)','var(--sky)','var(--mag)'];
@@ -274,7 +371,9 @@ const rnd=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
-const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const HZ=(()=>{try{const l=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.cssText='position:fixed;left:-200px;top:0;opacity:0;pointer-events:none';l.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.appendChild(l);return l}catch(e){return null}})();
+const tap=()=>{try{HZ&&HZ.click()}catch(e){}};
+const buzz=p=>{try{if(navigator.vibrate){navigator.vibrate(p);return}}catch(e){}tap();if(Array.isArray(p)){setTimeout(tap,90);setTimeout(tap,180)}};
 $('steps').innerHTML='<i></i>'.repeat(N);
 
 function pickQuote(){
@@ -309,7 +408,7 @@ function deal(fixed){
   $('q').className='q';$('q').innerHTML=h;
   $('foot').innerHTML=`— <b>${esc(who)}</b><br><span>${esc(src)}</span>`;
   $('tray').className='tray';
-  $('tray').innerHTML=S.tiles.map((t,i)=>`<button class="tile" data-t="${i}" style="background:${t.c}" aria-label="letter ${t.ch}">${t.ch}</button>`).join('');
+  $('tray').innerHTML=S.tiles.map((t,i)=>`<button class="tile" data-t="${i}" aria-label="letter ${t.ch}"><span class="disc" style="background:${t.c};--d:${(3.2+Math.random()*2).toFixed(2)}s;--r:${3+rnd(3)}px;--dir:${i%2?'reverse':'normal'};animation-delay:-${(Math.random()*4).toFixed(2)}s">${t.ch}</span></button>`).join('');
   fit();sync();
 }
 function fit(){
