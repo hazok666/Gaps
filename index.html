@@ -69,12 +69,13 @@ body{background:var(--bg);color:var(--ink);font:500 16px/1.4 "Inter Tight","Helv
 .pop{position:fixed;z-index:5;font-weight:800;font-size:24px;letter-spacing:-.03em;pointer-events:none;translate:-50% -50%;animation:up .75s forwards;color:var(--mag)}
 @keyframes up{to{transform:translateY(-40px);opacity:0}}
 .ov{position:fixed;inset:0;z-index:9;display:grid;padding-top:calc(env(safe-area-inset-top,0px) + 24px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 28px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-#title{align-items:end;background:linear-gradient(to bottom,transparent 0,transparent 30%,var(--bg) 52%)}
+#title{align-items:end;background:linear-gradient(to bottom,transparent 0,transparent 40%,var(--bg) 64%)}
 #over{align-items:center;background:var(--bg);overflow:auto}
 .card{width:100%;max-width:620px;margin:0 auto;position:relative}
 .big{margin:0;font-weight:800;font-size:clamp(84px,30vw,168px);letter-spacing:-.07em;line-height:.82;position:relative}
 .dot{position:absolute;border-radius:50%;mix-blend-mode:multiply;pointer-events:none}
 #title .big{margin-bottom:.2em}
+body.attitle .box{align-items:flex-start}
 #title{overflow:hidden;transition:background-color .4s}
 #title.demo{background:var(--bg)}
 .scenes{display:grid}
@@ -111,7 +112,7 @@ body{background:var(--bg);color:var(--ink);font:500 16px/1.4 "Inter Tight","Helv
   .big{font-size:calc(min(100vw,100vh*.4615)*.27)}
   .final{font-size:calc(min(100vw,100vh*.4615)*.2)}
   .dq{font-size:min(calc(min(100vw,100vh*.4615)*.27),12.5vh)!important}
-  #title{background:linear-gradient(to bottom,transparent 0,transparent 30%,var(--bg) 52%)}
+  #title{background:linear-gradient(to bottom,transparent 0,transparent 40%,var(--bg) 64%)}
 }
 </style>
 
@@ -512,7 +513,7 @@ $('box').addEventListener('pointerdown',e=>{
 });
 function start(){
   Object.assign(S,{phase:'play',t:0,n:0,splits:[],pens:0});S.used.clear();
-  demoStop();$('title').hidden=true;$('over').hidden=true;deal();actx();music('play');
+  demoStop();document.body.classList.remove('attitle');$('title').hidden=true;$('over').hidden=true;deal();actx();music('play');
 }
 function bestLine(){return S.best?'best '+fmt(S.best):'no best time yet'}
 function over(){
@@ -622,10 +623,10 @@ function demoStart(){if(DEMO.on)return;DEMO.on=true;demoCycle()}
 function demoStop(){DEMO.on=false;DEMO.t.forEach(clearTimeout);DEMO.t=[];$('title').classList.remove('demo');demoReset()}
 $('play').onclick=start;$('again').onclick=start;
 const ro=new ResizeObserver(()=>{if(S.phase!=='over')fit()});ro.observe($('box'));
-function boot(d){sndUI();demoStart();
+function boot(d){sndUI();document.body.classList.add('attitle');demoStart();
   if(d&&d.best&&(!S.best||d.best<S.best))S.best=d.best;
   $('tbest').textContent=bestLine();
-  deal(0);S.selT=0;sync();
+  deal(24);S.selT=0;sync();
   if(document.fonts)document.fonts.ready.then(fit);
   requestAnimationFrame(tick);
 }
