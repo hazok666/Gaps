@@ -432,9 +432,9 @@ function pickGaps(text){
   n=Math.min(n,cand.length);
   return cand.slice(0,n).map(w=>w.s+1+rnd(w.l-1)).sort((a,b)=>a-b);
 }
-function deal(fixed){
+function deal(fixed,forced){
   const qi=fixed!=null?fixed:pickQuote(),[text,who,src]=Q[qi];S.q=qi;S.qStart=S.t;
-  const pos=pickGaps(text),gi=new Map(pos.map((p,i)=>[p,i]));
+  const pos=forced||pickGaps(text),gi=new Map(pos.map((p,i)=>[p,i]));
   S.gaps=pos.map(p=>({ch:text[p].toLowerCase(),on:false}));
   const letters=S.gaps.map(g=>g.ch);
   if(S.n>=4){const pool='etaoinshrdlucm'.split('').filter(c=>!letters.includes(c));letters.push(pool[rnd(pool.length)])}
@@ -455,7 +455,7 @@ function deal(fixed){
 function fit(){
   const box=$('box'),q=$('q');let lo=22,hi=Math.min(150,box.clientWidth*.32);
   for(let k=0;k<10;k++){const mid=(lo+hi)/2;q.style.fontSize=mid+'px';if(q.scrollHeight<=box.clientHeight&&q.scrollWidth<=box.clientWidth)lo=mid;else hi=mid}
-  q.style.fontSize=Math.floor(lo)+'px';
+  q.style.fontSize=Math.floor(lo*(document.body.classList.contains('attitle')?.88:1))+'px';
 }
 function sync(){
   document.querySelectorAll('.tile').forEach(b=>{const i=+b.dataset.t;b.classList.toggle('sel',S.selT===i);b.classList.toggle('out',S.tiles[i].out)});
@@ -626,7 +626,7 @@ const ro=new ResizeObserver(()=>{if(S.phase!=='over')fit()});ro.observe($('box')
 function boot(d){sndUI();document.body.classList.add('attitle');demoStart();
   if(d&&d.best&&(!S.best||d.best<S.best))S.best=d.best;
   $('tbest').textContent=bestLine();
-  deal(79);S.selT=0;sync();
+  deal(79,[20,39]);S.selT=0;sync();
   if(document.fonts)document.fonts.ready.then(fit);
   requestAnimationFrame(tick);
 }
