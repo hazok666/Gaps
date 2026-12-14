@@ -401,6 +401,7 @@ const Q=[
 ["It is the beating of his hideous heart!", "Edgar Allan Poe", "The Tell-Tale Heart, 1843"],
 ["I know not all that may be coming, but be it what it will, I’ll go to it laughing.", "Herman Melville", "Moby-Dick, 1851"]
 ];
+Q.forEach(q=>{q[0]=q[0].replace(/\s*—\s*/g,' – ')});
 const N=10,PEN=2;
 const NOGAP=new Set(["afoot", "algebraical", "apparition", "art", "begets", "beheld", "brevity", "brutish", "carelessness", "ceaselessly", "conquers", "consecrating", "curiouser", "dalloway", "diverged", "dreadfully", "ensnares", "fascinates", "favours", "frenchies", "frets", "frittered", "fruitfulness", "hobgoblin", "humbug", "humour", "impudent", "intolerably", "irresistibly", "ishmael", "jacquard", "mightier", "mists", "mortified", "nevermore", "perches", "postponing", "pricking", "quoth", "rosebuds", "scoundrel", "scrooge", "struts", "synonymously", "thee", "theorize", "thine", "thunderstruck", "tis", "traveled", "unexamined", "valour", "walrus", "weaves", "wouldn", "wretch", "writ", "ye"]);
 const GAPS=[2,2,2,3,3,3,4,4,5,5],MAXLEN=[55,55,55,90,90,90,999,999,999,999];
