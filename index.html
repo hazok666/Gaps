@@ -531,7 +531,7 @@ function vo(t,f,dur,type,vol,cut){
   o.connect(fl).connect(g).connect(MU.master);o.start(t);o.stop(t+dur+.02);
 }
 function thump(t){const c=MU.ctx,o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.connect(g).connect(MU.master);o.start(t);o.stop(t+.2)}
-function lvl(){return MU.mode==='intro'?0:Math.min(10,S.n+1)}
+function lvl(){return MU.mode==='intro'?1:Math.min(10,S.n+1)}
 function bpm(){const l=lvl();return l?92+(l-1)*6:80}
 function note(i,t,e){
   const l=lvl(),b=BASS[i],m=MEL[i],c=CNT[i];
@@ -544,6 +544,7 @@ function note(i,t,e){
 }
 function loop(){const c=MU.ctx;if(!c||!MU.mode)return;const e=60/bpm()/2;while(MU.next<c.currentTime+.12){note(MU.step,MU.next,e);MU.next+=e;MU.step=(MU.step+1)%BASS.length}}
 function music(mode){
+  if(mode&&MU.mode&&MU.music){MU.mode=mode;return}
   clearInterval(MU.timer);MU.mode=null;
   if(!mode||!MU.music||!actx())return;
   MU.mode=mode;MU.step=0;MU.next=MU.ctx.currentTime+.06;MU.timer=setInterval(loop,25);
