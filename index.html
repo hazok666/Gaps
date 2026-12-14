@@ -139,10 +139,10 @@ const Q=[
 ["It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.","Jane Austen","Pride and Prejudice, 1813"],
 ["Happy families are all alike; every unhappy family is unhappy in its own way.","Leo Tolstoy","Anna Karenina, 1878"],
 ["Call me Ishmael.","Herman Melville","Moby-Dick, 1851"],
-["A thing of beauty is a joy for ever.","John Keats","Endymion, 1818"],
+["A thing of beauty is a joy forever.","John Keats","Endymion, 1818"],
 ["Beauty is truth, truth beauty.","John Keats","Ode on a Grecian Urn, 1819"],
 ["I wandered lonely as a cloud.","William Wordsworth","1807"],
-["Water, water, every where, nor any drop to drink.","Samuel Taylor Coleridge","The Rime of the Ancient Mariner, 1798"],
+["Water, water, everywhere, nor any drop to drink.","Samuel Taylor Coleridge","The Rime of the Ancient Mariner, 1798"],
 ["Hope springs eternal in the human breast.","Alexander Pope","An Essay on Man, 1734"],
 ["To err is human, to forgive divine.","Alexander Pope","An Essay on Criticism, 1711"],
 ["A little learning is a dangerous thing.","Alexander Pope","An Essay on Criticism, 1711"],
@@ -264,6 +264,7 @@ const Q=[
 ["The Owl and the Pussy-cat went to sea in a beautiful pea-green boat.", "Edward Lear", "The Owl and the Pussy-cat, 1871"]
 ];
 const N=10,PEN=2;
+const NOGAP=new Set(["algebraical", "art", "begets", "brevity", "brutish", "conquers", "consecrating", "curiouser", "diverged", "ensnares", "favours", "frets", "frittered", "fruitfulness", "hobgoblin", "intolerably", "ishmael", "jacquard", "mightier", "mists", "nevermore", "perches", "postponing", "pricking", "quoth", "rosebuds", "scoundrel", "struts", "thee", "thine", "tis", "traveled", "unexamined", "valour", "weaves", "writ", "ye"]);
 const GAPS=[2,2,2,3,3,3,4,4,5,5],MAXLEN=[55,55,55,90,90,90,999,999,999,999];
 const $=id=>document.getElementById(id);
 const COLS=['var(--lime)','var(--sky)','var(--mag)'];
@@ -285,7 +286,7 @@ function pickQuote(){
 }
 function pickGaps(text){
   let n=GAPS[S.n];const words=[],re=/[A-Za-z]+/g;let m;
-  while((m=re.exec(text)))words.push({s:m.index,l:m[0].length});
+  while((m=re.exec(text))){const w=m[0];if(/^[A-Z]/.test(w)||NOGAP.has(w.toLowerCase()))continue;words.push({s:m.index,l:w.length})}
   let cand=shuffle(words.filter(w=>w.l>=4));
   if(cand.length<n)cand=cand.concat(shuffle(words.filter(w=>w.l===3)));
   n=Math.min(n,cand.length);
