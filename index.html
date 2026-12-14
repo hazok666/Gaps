@@ -89,7 +89,7 @@ body{background:var(--bg);color:var(--ink);font:500 16px/1.4 "Inter Tight","Helv
 .dd{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;padding-bottom:5px;font-weight:800;font-size:32px;transition:transform .15s,box-shadow .15s,opacity .2s}
 .dd.sel{transform:translateY(-7px) scale(1.08);box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
 .dd.out{transform:scale(0);opacity:0}
-.dq{margin:0!important;max-width:none!important;font-weight:800;font-size:clamp(56px,17vw,112px)!important;line-height:.98;letter-spacing:-.05em;padding-bottom:.2em}
+.dq{margin:0!important;max-width:none!important;font-weight:800;font-size:min(27vw,12.5vh,170px)!important;line-height:.98;letter-spacing:-.05em;padding-bottom:.2em}
 .how{font-size:18px}
 #hand{position:absolute;left:0;top:0;width:150%;max-width:none;transform:translate(150vw,0);pointer-events:none;z-index:3;will-change:transform}
 .card p{font-size:18px;max-width:30em;margin:18px 0 0}
@@ -114,7 +114,7 @@ body{background:var(--bg);color:var(--ink);font:500 16px/1.4 "Inter Tight","Helv
   #app,.ov{padding-left:24px;padding-right:24px}
   .big{font-size:calc(min(100vw,100vh*.4615)*.27)}
   .final{font-size:calc(min(100vw,100vh*.4615)*.2)}
-  .dq{font-size:calc(min(100vw,100vh*.4615)*.17)!important}
+  .dq{font-size:min(calc(min(100vw,100vh*.4615)*.27),12.5vh)!important}
   #title{background:linear-gradient(to bottom,transparent 0,transparent 30%,var(--bg) 52%)}
 }
 </style>
@@ -139,7 +139,7 @@ body{background:var(--bg);color:var(--ink);font:500 16px/1.4 "Inter Tight","Helv
     </div>
     <div class="sc sb" aria-hidden="true">
       <div class="dtray"><span class="dd" style="background:var(--sky)">i</span><span class="dd" id="dd" style="background:var(--lime)">d</span></div>
-      <p class="dq">Off with her hea<span class="g" id="dg">d</span>!</p>
+      <p class="dq">Off with her <span class="w">hea<span class="g" id="dg">d</span>!</span></p>
       <p class="how">Tap a letter, then the gap where it belongs. Ten quotes, as fast as you can. A wrong letter costs 2 seconds.</p>
     </div>
     </div>
