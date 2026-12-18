@@ -141,7 +141,7 @@ body.attitle #app{padding-top:calc(env(safe-area-inset-top,0px) + 56px)}
       <p class="how">Tap a letter, then the gap where it belongs. Ten quotes, as fast as you can. A wrong letter costs 2 seconds.</p>
     </div>
     </div>
-    <div class="row"><button class="btn" id="play">Play</button><button class="snd" id="snd1" aria-pressed="true">Music on</button></div>
+    <div class="row"><button class="btn" id="play">Play</button><button class="snd" id="snd1" aria-pressed="true">Sound on</button></div>
   </div>
 </div>
 
@@ -151,7 +151,7 @@ body.attitle #app{padding-top:calc(env(safe-area-inset-top,0px) + 56px)}
     <div class="final" id="ftime">0:00.0</div>
     <div class="meta" id="fmeta"></div>
     <ul class="list" id="flist"></ul>
-    <div class="row"><button class="btn" id="again">Again</button><button class="snd" id="snd2" aria-pressed="true">Music on</button></div>
+    <div class="row"><button class="btn" id="again">Again</button><button class="snd" id="snd2" aria-pressed="true">Sound on</button></div>
   </div>
 </div>
 
@@ -594,11 +594,11 @@ function sting(best){
   vo(t+ns.length*(best?.11:.07),hz(45),2,'triangle',.25,700);
 }
 function sfx(ok){
-  if(!MU.sfx||!actx())return;const t=MU.ctx.currentTime;
-  if(ok){vo(t,hz(88),.09,'sine',.18,6000);vo(t,hz(100),.05,'sine',.06,6000)}
-  else vo(t,hz(40),.22,'square',.12,500);
+  if(!MU.sfx||!MU.music||!actx())return;const t=MU.ctx.currentTime,k=.85;
+  if(ok){vo(t,hz(88),.09,'sine',.18*k,6000);vo(t,hz(100),.05,'sine',.06*k,6000)}
+  else{vo(t,hz(40),.22,'square',.12*k,500);vo(t,hz(70),.1,'square',.07*k,2400);vo(t+.11,hz(65),.14,'square',.07*k,2400)}
 }
-function sndUI(){['snd1','snd2'].forEach(id=>{const b=$(id);b.textContent=MU.music?'Music on':'Music off';b.setAttribute('aria-pressed',MU.music)})}
+function sndUI(){['snd1','snd2'].forEach(id=>{const b=$(id);b.textContent=MU.music?'Sound on':'Sound off';b.setAttribute('aria-pressed',MU.music)})}
 function toggleMusic(){
   MU.music=!MU.music;try{localStorage.setItem('gaps_music',MU.music?'1':'0')}catch(e){}
   sndUI();music(MU.music&&S.phase==='title'?'intro':null);
