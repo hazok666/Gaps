@@ -13,8 +13,7 @@
 <meta name="claude:search" content="A typography speed game. Ten famous public-domain quotes are set in huge tight type with a few letters knocked out; the missing letters float above as coloured dots. Tap a letter, then its gap, and finish all ten as fast as you can against a running clock. Like a fill-in-the-blanks or hangman puzzle styled as a Swiss type poster.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;800&display=swap" rel="stylesheet">
+<style>@font-face{font-family:"Inter Tight";font-weight:500;font-display:swap;src:url(fonts/InterTight-500.woff2) format("woff2")}@font-face{font-family:"Inter Tight";font-weight:600;font-display:swap;src:url(fonts/InterTight-600.woff2) format("woff2")}@font-face{font-family:"Inter Tight";font-weight:800;font-display:swap;src:url(fonts/InterTight-800.woff2) format("woff2")}</style>
 <style>
 /* VOICE occasion, a game
    IDEA a Swiss type poster with letters knocked out; the missing letters float above as coloured dots
@@ -417,6 +416,19 @@ const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&q
 const fmt=t=>{const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
 const HZ=(()=>{try{const l=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.cssText='position:fixed;left:-200px;top:0;opacity:0;pointer-events:none';l.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.appendChild(l);return l}catch(e){return null}})();
 const tap=()=>{try{HZ&&HZ.click()}catch(e){}};
+const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const HP=NATIVE?((window.Capacitor.Plugins&&window.Capacitor.Plugins.Haptics)||(window.Capacitor.registerPlugin&&window.Capacitor.registerPlugin('Haptics'))):null;
+function hap(k){
+  if(!HP)return false;
+  try{
+    if(k==='sel')HP.impact({style:'LIGHT'});
+    else if(k==='ok')HP.impact({style:'MEDIUM'});
+    else if(k==='bad')HP.notification({type:'ERROR'});
+    else if(k==='clear')HP.notification({type:'SUCCESS'});
+    else if(k==='best'){HP.impact({style:'HEAVY'});setTimeout(()=>HP.notification({type:'SUCCESS'}),180)}
+  }catch(e){}
+  return true;
+}
 const buzz=p=>{try{if(navigator.vibrate){navigator.vibrate(p);return}}catch(e){}tap();if(Array.isArray(p)){setTimeout(tap,90);setTimeout(tap,180)}};
 $('steps').innerHTML='<i></i>'.repeat(N);
 
@@ -485,24 +497,24 @@ function place(t,g){
     tile.out=true;gap.on=true;
     ge.style.background=tile.c;ge.classList.add('hit');
     setTimeout(()=>{ge.style.background='';ge.classList.add('on')},280);
-    buzz(8);sfx(true);sync();
+    if(!hap('ok'))buzz(8);sfx(true);sync();
     if(S.gaps.every(x=>x.on))clear();
   }else{
     S.t+=PEN;S.pens++;pop('+'+PEN+' s',$('clock'));
     $('clock').classList.add('pen');setTimeout(()=>$('clock').classList.remove('pen'),500);
     shake(ge);shake(te);ge.classList.add('bad');
-    setTimeout(()=>ge.classList.remove('bad'),340);buzz([30,40,30]);sfx(false);sync();
+    setTimeout(()=>ge.classList.remove('bad'),340);if(!hap('bad'))buzz([30,40,30]);sfx(false);sync();
   }
 }
 function clear(){
-  S.splits.push({q:S.q,t:S.t-S.qStart});S.n++;S.phase='reveal';
+  S.splits.push({q:S.q,t:S.t-S.qStart});S.n++;S.phase='reveal';setTimeout(()=>hap('clear'),140);
   $('q').classList.add('done');$('tray').classList.add('done');hud();
   setTimeout(()=>{if(S.phase!=='reveal')return;if(S.n>=N)return over();S.phase='play';deal()},850);
 }
 $('tray').addEventListener('click',e=>{
   const b=e.target.closest('.tile');if(!b||S.phase!=='play')return;
   const i=+b.dataset.t;if(S.tiles[i].out)return;
-  if(S.selG>=0)place(i,S.selG);else{S.selT=S.selT===i?-1:i;sync()}
+  if(S.selG>=0)place(i,S.selG);else{S.selT=S.selT===i?-1:i;if(S.selT>=0)hap('sel');sync()}
 });
 $('box').addEventListener('pointerdown',e=>{
   if(S.phase!=='play')return;let best=-1,bd=1e9;
@@ -512,7 +524,7 @@ $('box').addEventListener('pointerdown',e=>{
     if(d<bd){bd=d;best=i}
   });
   if(best<0||bd>44)return;
-  if(S.selT>=0)place(S.selT,best);else{S.selG=S.selG===best?-1:best;sync()}
+  if(S.selT>=0)place(S.selT,best);else{S.selG=S.selG===best?-1:best;if(S.selG>=0)hap('sel');sync()}
 });
 function start(){
   Object.assign(S,{phase:'play',t:0,n:0,splits:[],pens:0});S.used.clear();
@@ -526,7 +538,7 @@ function over(){
   $('fmeta').innerHTML=`${S.pens} wrong letter${S.pens===1?'':'s'} (+${S.pens*PEN} s) · ${bestLine()}`+(isNew?' <span class="new">new best</span>':'');
   $('flist').innerHTML=S.splits.map((s,i)=>`<li><i>${i+1}</i><div>${esc(Q[s.q][0])}<small>${esc(Q[s.q][1])}</small></div><span>${s.t.toFixed(1)} s</span></li>`).join('');
   $('tbest').textContent=bestLine();
-  $('over').hidden=false;hud();music(null);sting(isNew);
+  $('over').hidden=false;hud();music(null);sting(isNew);if(isNew)hap('best');
 }
 let last=0;
 function tick(ts){
@@ -624,9 +636,10 @@ function demoCycle(){
 }
 function demoStart(){if(DEMO.on)return;DEMO.on=true;demoCycle()}
 function demoStop(){DEMO.on=false;DEMO.t.forEach(clearTimeout);DEMO.t=[];$('title').classList.remove('demo');demoReset()}
+document.addEventListener('visibilitychange',()=>{try{if(!MU.ctx)return;if(document.hidden)MU.ctx.suspend();else if(MU.mode)MU.ctx.resume()}catch(e){}});
 $('play').onclick=start;$('again').onclick=start;
 const ro=new ResizeObserver(()=>{if(S.phase!=='over')fit()});ro.observe($('box'));
-function boot(d){sndUI();document.body.classList.add('attitle');demoStart();
+function boot(d){sndUI();if(NATIVE&&MU.music&&S.phase==='title')setTimeout(()=>music('intro'),300);document.body.classList.add('attitle');demoStart();
   if(d&&d.best&&(!S.best||d.best<S.best))S.best=d.best;
   $('tbest').textContent=bestLine();
   deal(79,[10,20]);S.selT=0;sync();
