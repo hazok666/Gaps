@@ -646,6 +646,7 @@ function boot(d){sndUI();if(NATIVE&&MU.music&&S.phase==='title')setTimeout(()=>m
   if(document.fonts)document.fonts.ready.then(fit);
   requestAnimationFrame(tick);
 }
+window.__gaps={S,Q,deal,sync,hud,start,over,place,fit,demoStop};
 window.claude?.hot?.snapshot?.(()=>({best:S.best}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
