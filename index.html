@@ -561,10 +561,23 @@ const MEL=sq(`A4 . B4 . C5 . A4 . E5 . D#5 . E5 . . . F5 . E5 . D5 . C5 . B4 . G
 const CNT=sq(`. . . A5 . . . E5 . . . B5 . . . E5 . . . C6 . . . A5 . . . G#5 . . . E5 . . . A5 . . . E5 . . . F5 . . . D5 . . . E5 . . . B4 . . . A5 . . . .`);
 function actx(){
   try{
-    if(!MU.ctx){MU.ctx=new (window.AudioContext||window.webkitAudioContext)();MU.master=MU.ctx.createGain();MU.master.gain.value=.7;MU.master.connect(MU.ctx.destination)}
-    if(MU.ctx.state!=='running')MU.ctx.resume();return MU.ctx;
+    if(!MU.ctx){MU.ctx=new (window.AudioContext||window.webkitAudioContext)();MU.master=MU.ctx.createGain();MU.master.gain.value=.7;MU.master.connect(MU.ctx.destination);MU.next=MU.ctx.currentTime+.06}
+    if(MU.ctx.state!=='running'){const p=MU.ctx.resume();if(p&&p.catch)p.catch(()=>{})}return MU.ctx;
   }catch(e){return null}
 }
+// iOS can leave the AudioContext "interrupted" after the app has been in the background;
+// resume() then never succeeds. If it isn't running shortly after a resume, rebuild it.
+function audioWake(){
+  if(!MU.music||document.hidden)return;
+  const c=actx();if(!c)return;
+  setTimeout(()=>{
+    if(!MU.ctx||MU.ctx.state==='running'||document.hidden)return;
+    try{MU.ctx.close()}catch(e){}
+    MU.ctx=null;actx();
+    if(MU.mode){const m=MU.mode;MU.mode=null;music(m)}
+  },350);
+}
+function wantMode(){return !MU.music?null:S.phase==='title'?'intro':(S.phase==='play'||S.phase==='reveal')?'play':null}
 function vo(t,f,dur,type,vol,cut){
   const c=MU.ctx,o=c.createOscillator(),g=c.createGain(),fl=c.createBiquadFilter();
   o.type=type;o.frequency.value=f;fl.type='lowpass';fl.frequency.value=cut;
@@ -583,7 +596,7 @@ function note(i,t,e){
   if(l>=8&&i%2===0)thump(t);
   if(l>=10&&m!=null)vo(t,hz(m-12),e*.9,'sawtooth',.045,1400);
 }
-function loop(){const c=MU.ctx;if(!c||!MU.mode)return;const e=60/bpm()/2;while(MU.next<c.currentTime+.12){note(MU.step,MU.next,e);MU.next+=e;MU.step=(MU.step+1)%BASS.length}}
+function loop(){const c=MU.ctx;if(!c||!MU.mode)return;const e=60/bpm()/2;if(MU.next<c.currentTime-.25)MU.next=c.currentTime+.06;while(MU.next<c.currentTime+.12){note(MU.step,MU.next,e);MU.next+=e;MU.step=(MU.step+1)%BASS.length}}
 function music(mode){
   if(mode&&MU.mode&&MU.music){MU.mode=mode;return}
   clearInterval(MU.timer);MU.mode=null;
@@ -604,10 +617,10 @@ function sfx(ok){
 function sndUI(){['snd1','snd2'].forEach(id=>{const b=$(id);b.textContent=MU.music?'Sound on':'Sound off';b.setAttribute('aria-pressed',MU.music)})}
 function toggleMusic(){
   MU.music=!MU.music;try{localStorage.setItem('gaps_music',MU.music?'1':'0')}catch(e){}
-  sndUI();music(MU.music&&S.phase==='title'?'intro':null);
+  sndUI();music(wantMode());if(MU.music)audioWake();
 }
 $('snd1').onclick=toggleMusic;$('snd2').onclick=toggleMusic;
-document.addEventListener('pointerdown',()=>{if(MU.music&&!MU.mode&&S.phase==='title')music('intro')},{once:true});
+document.addEventListener('pointerdown',()=>{if(!MU.music)return;if(!MU.mode&&S.phase==='title')music('intro');if(!MU.ctx||MU.ctx.state!=='running')audioWake()});
 
 const DEMO={on:false,t:[]};
 function dlater(ms,f){DEMO.t.push(setTimeout(()=>{if(DEMO.on)f()},ms))}
@@ -639,7 +652,8 @@ function demoCycle(){
 }
 function demoStart(){if(DEMO.on)return;DEMO.on=true;demoCycle()}
 function demoStop(){DEMO.on=false;DEMO.t.forEach(clearTimeout);DEMO.t=[];$('title').classList.remove('demo');demoReset()}
-document.addEventListener('visibilitychange',()=>{try{if(!MU.ctx)return;if(document.hidden)MU.ctx.suspend();else if(MU.mode)MU.ctx.resume()}catch(e){}});
+document.addEventListener('visibilitychange',()=>{try{if(!MU.ctx)return;if(document.hidden){MU.ctx.suspend()}else{audioWake();if(!MU.mode&&wantMode())music(wantMode())}}catch(e){}});
+window.addEventListener('pageshow',()=>{if(MU.ctx)audioWake()});
 $('play').onclick=start;$('again').onclick=start;
 const ro=new ResizeObserver(()=>{if(S.phase!=='over')fit()});ro.observe($('box'));
 function boot(d){sndUI();if(NATIVE&&MU.music&&S.phase==='title')setTimeout(()=>music('intro'),300);document.body.classList.add('attitle');demoStart();
@@ -649,7 +663,7 @@ function boot(d){sndUI();if(NATIVE&&MU.music&&S.phase==='title')setTimeout(()=>m
   if(document.fonts)document.fonts.ready.then(fit);
   requestAnimationFrame(tick);
 }
-window.__gaps={S,Q,deal,sync,hud,start,over,place,fit,demoStop};
+window.__gaps={S,Q,MU,deal,sync,hud,start,over,place,fit,demoStop};
 window.claude?.hot?.snapshot?.(()=>({best:S.best}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
