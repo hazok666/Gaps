@@ -867,7 +867,7 @@ function sting(best){
   vo(t+ns.length*(best?.11:.07),hz(45),2,'triangle',.25,700);
 }
 function sfx(ok){
-  if(!MU.sfx||!MU.music||!actx())return;const t=MU.ctx.currentTime,k=.85;
+  if(!MU.sfx||!MU.music||!actx())return;const t=MU.ctx.currentTime,k=NATIVE?.72:.85;
   if(ok){vo(t,hz(88),.09,'sine',.18*k,6000);vo(t,hz(100),.05,'sine',.06*k,6000)}
   else{vo(t,hz(40),.22,'square',.12*k,500);vo(t,hz(70),.1,'square',.07*k,2400);vo(t+.11,hz(65),.14,'square',.07*k,2400)}
 }
